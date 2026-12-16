@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lucioles, le jeu de rythme</title>
+<!-- ADSENSE : après approbation, colle ici le script fourni par Google -->
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d2b36;color:#eaf6e9;font-family:'Baloo 2',sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d2b36ee;text-align:center;padding:20px}
+h1{font-size:56px;margin:0;color:#ffd46b}
+p{margin:0}
+button{font:800 22px 'Baloo 2',sans-serif;border:0;border-radius:40px;padding:12px 44px;background:#ffd46b;color:#0d2b36}
+#pub{width:100%;max-width:336px;min-height:100px;margin-top:40px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="menu">
+  <h1>Lucioles</h1>
+  <p id="info">Touche chaque luciole quand elle atteint la ligne d’eau.</p>
+  <button id="go">Jouer</button>
+  <!-- ADSENSE : ton bloc d’annonce va ici, loin de la zone de jeu -->
+  <div id="pub"></div>
+</div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),menu=document.getElementById('menu'),info=document.getElementById('info'),go=document.getElementById('go');
+const COL=['#ffd46b','#8ee8b0','#ff9d7a','#9fd0ff'],NOTES=[262,294,330,392,440,523];
+let W,H,ac,notes=[],score=0,combo=0,lives=5,playing=false,speed,next,flash=[0,0,0,0],best=0;
+try{best=+localStorage.getItem('lucioles')||0}catch(e){}
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function beep(f,len){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.25,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start();o.stop(t+len)}
+function start(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();notes=[];score=combo=0;lives=5;speed=1;next=ac.currentTime+.5;playing=true;menu.style.display='none'}
+go.onclick=start;
+function miss(){combo=0;if(--lives<=0){playing=false;best=Math.max(best,score);try{localStorage.setItem('lucioles',best)}catch(e){}info.textContent='Score : '+score+'. Record : '+best+'.';go.textContent='Rejouer';menu.style.display='flex'}}
+function hit(l){if(!playing)return;flash[l]=1;const line=H*.82;
+const n=notes.find(n=>n.l===l&&Math.abs(n.y-line)<70);
+if(!n){miss();return}
+notes.splice(notes.indexOf(n),1);combo++;score+=10+Math.min(combo,40);beep(n.f,.4)}
+c.addEventListener('pointerdown',e=>hit(Math.min(3,Math.floor(e.clientX/(W/4)))));
+addEventListener('keydown',e=>{const l='dfjk'.indexOf(e.key.toLowerCase());if(l>=0&&!e.repeat)hit(l)});
+let last=0,step=0,lane=0;
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const line=H*.82,w=W/4;
+g.clearRect(0,0,W,H);
+g.fillStyle='#123f4a';g.fillRect(0,line,W,H-line);
+for(let i=0;i<4;i++){g.globalAlpha=.05+flash[i]*.25;g.fillStyle=COL[i];g.fillRect(i*w+3,0,w-6,H);flash[i]=Math.max(0,flash[i]-dt*4);g.globalAlpha=1;g.fillRect(i*w+10,line-3,w-20,6)}
+if(playing){speed+=dt*.012;
+if(ac.currentTime>=next){lane=(lane+1+Math.floor(Math.random()*3))%4;const f=NOTES[[0,2,3,4,3,2,1,5][step++%8]];notes.push({l:lane,y:-30,f});beep(f/2,.2);next+=.62/speed}
+for(const n of notes)n.y+=H*.42*speed*dt;
+while(playing&&notes.length&&notes[0].y>line+70){notes.shift();miss()}}
+for(const n of notes){const x=n.l*w+w/2;g.shadowColor=g.fillStyle=COL[n.l];g.shadowBlur=30;g.beginPath();g.arc(x,n.y,Math.min(30,w*.3),0,7);g.fill();g.shadowBlur=0}
+g.fillStyle='#eaf6e9';g.textAlign='center';g.font="800 40px 'Baloo 2',sans-serif";g.fillText(score,W/2,60);
+g.font="500 18px 'Baloo 2',sans-serif";g.fillText('Série '+combo+'   Vies '+lives,W/2,88);
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
