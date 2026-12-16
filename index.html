@@ -1,231 +1,127 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090b20">
-<title>Lucioles - Jeu de rythme</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#06121b">
+<title>Lucioles — Édition cinématique</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#20245a,#090b20 65%);color:white;font-family:'Baloo 2',sans-serif;min-height:100vh;text-align:center}
-header{padding:22px 12px}
-.logo{font-size:38px;font-weight:800;color:#ffe477;text-shadow:0 0 20px #ffcf48}
-.subtitle{color:#b9c2ed;margin-top:-10px}
-.stats{display:flex;justify-content:center;gap:12px;margin:12px}
-.stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:15px;padding:9px 18px;min-width:90px}
-.stat small{display:block;color:#b8c3ef}
-.stat strong{font-size:22px;color:#ffe477}
-#game{position:relative;width:min(94%,430px);height:490px;margin:15px auto;background:linear-gradient(180deg,#171b45,#090d25);border:2px solid #444c92;border-radius:23px;overflow:hidden;box-shadow:0 0 35px #5765ff35}
-.lanes{display:grid;grid-template-columns:repeat(4,1fr);height:100%}
-.lane{position:relative;border-right:1px solid #ffffff18}
-.lane:last-child{border:0}
-.hitline{position:absolute;bottom:85px;width:100%;height:4px;background:#fff;box-shadow:0 0 14px #fff;z-index:2}
-.note{position:absolute;width:65%;height:18px;left:17.5%;border-radius:12px;box-shadow:0 0 15px currentColor}
-.target{position:absolute;bottom:54px;width:75%;height:58px;left:12.5%;border:2px solid currentColor;border-radius:14px;background:#ffffff0b;z-index:3;display:flex;align-items:center;justify-content:center;font-size:24px}
-.lane:nth-child(1) .target{color:#45eaff}
-.lane:nth-child(2) .target{color:#ff64b7}
-.lane:nth-child(3) .target{color:#b48aff}
-.lane:nth-child(4) .target{color:#ffe477}
-#overlay{position:absolute;inset:0;background:#090b20dd;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
-#overlay h2{font-size:32px;color:#ffe477;margin:5px}
-#overlay p{color:#d0d5f4}
-button{border:0;border-radius:30px;padding:14px 30px;font-family:inherit;font-size:19px;font-weight:800;background:linear-gradient(100deg,#ffe477,#ff9d65);color:#17132c;cursor:pointer}
-#feedback{height:32px;color:#ffe477;font-size:22px;font-weight:800}
-.controls{display:flex;justify-content:center;gap:9px;margin:12px auto;width:min(94%,430px)}
-.controls button{flex:1;padding:13px 4px;color:white;border:1px solid #ffffff30;background:#ffffff12;font-size:22px}
-.controls button:active{background:#5965cc}
-.instructions{color:#aeb8e8;font-size:14px;padding:10px}
-footer{padding:18px;color:#7f89b8;font-size:13px}
+:root{--gold:#f5d68a;--cyan:#8cecff;--violet:#b7a1ff;--ink:#06121b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030a12;color:#f5f5f0;font-family:Georgia,"Times New Roman",serif}
+body{touch-action:manipulation}
+#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#16394a 0,#0a1d2b 38%,#030912 100%);overflow:hidden}
+#stars,#pond{position:absolute;inset:0;width:100%;height:100%}
+#stars{z-index:0}
+.moon{position:absolute;top:8%;right:13%;width:clamp(55px,10vw,115px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe5,#d5e7df 48%,#91b8bb 72%,transparent 74%);box-shadow:0 0 45px #bdeaff55,0 0 110px #bdeaff22;opacity:.8}
+.haze{position:absolute;inset:25% -20% 20%;background:radial-gradient(ellipse,#4d9b9a20,transparent 65%);filter:blur(20px)}
+#pond{top:auto;height:31%;bottom:0;z-index:1;background:linear-gradient(180deg,transparent,#061c27 12%,#06131d 100%);border-top:1px solid #9ce9e933}
+.waterline{position:absolute;bottom:20%;left:-10%;width:120%;height:2px;background:linear-gradient(90deg,transparent,#9cecff55,transparent);filter:blur(2px)}
+.ripple{position:absolute;bottom:13%;left:50%;width:180px;height:32px;border:1px solid #9cecff2b;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 24px #6bd8ef18}
+.reeds{position:absolute;bottom:0;width:100%;height:30%;opacity:.75;background:linear-gradient(78deg,transparent 0 8%,#061018 8.2% 8.8%,transparent 9%) 0 0/90px 100%,linear-gradient(102deg,transparent 0 12%,#07151b 12.2% 13%,transparent 13.2%) 20px 0/120px 100%}
+#fireflies{position:absolute;inset:0;z-index:2;pointer-events:none}
+.fly{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff5ad;box-shadow:0 0 8px 3px #f7e78b99,0 0 22px 7px #b6f4d544;animation:float 6s ease-in-out infinite alternate}
+@keyframes float{from{transform:translate(0,0);opacity:.25}to{transform:translate(20px,-35px);opacity:1}}
+.screen{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:22px;transition:opacity .7s,transform .7s}
+.hidden{display:none!important}
+.panel{width:min(540px,94vw);max-height:88vh;overflow:auto;text-align:center;padding:clamp(22px,5vw,42px);border:1px solid #d6e9e733;background:linear-gradient(145deg,#0c202bdc,#07121beF);backdrop-filter:blur(14px);border-radius:22px;box-shadow:0 25px 90px #0009,inset 0 1px #ffffff12}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#a8dce0}
+h1{font-size:clamp(42px,10vw,76px);font-weight:normal;letter-spacing:.12em;margin:10px 0 4px;color:#fff4cf;text-shadow:0 0 24px #f6d98a66}
+h2{font-weight:normal;font-size:clamp(25px,6vw,36px);color:#f4dfaa;margin:0 0 12px}
+.sub{font:13px/1.7 Arial,sans-serif;color:#b6cbd0;letter-spacing:.05em}
+.menu{display:grid;gap:10px;margin-top:28px}
+button{font:12px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f5edda;background:linear-gradient(90deg,#132d3a,#1b3b48);border:1px solid #a7dce044;border-radius:9px;padding:15px 18px;cursor:pointer;transition:.2s}
+button:active{transform:scale(.98)}button:hover{border-color:#f5d68a99;background:linear-gradient(90deg,#1b3d49,#244c58)}
+button.primary{color:#18202a;background:linear-gradient(100deg,#f4d78e,#b8d8d1);border:0;font-weight:bold}
+button.small{padding:10px 13px;font-size:10px}
+.row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:20px 0}
+.choice button{letter-spacing:.08em;text-transform:none}
+.choice button.selected{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 18px #f5d68a22}
+#game{z-index:4;align-items:stretch;justify-content:space-between;flex-direction:column;padding:15px 16px 20px;pointer-events:none}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font:12px Arial,sans-serif;letter-spacing:.12em;color:#d6e7e5;text-shadow:0 2px 8px #000}
+.hud strong{display:block;font:22px Georgia,serif;color:#f7df9f;margin-top:4px}
+#playfield{position:absolute;inset:15% 8% 24%;pointer-events:none}
+.lane{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#bdeeff20,transparent)}
+.note{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#fff0a8 35%,#f5bb57 68%,#b96c31);box-shadow:0 0 10px 4px #ffe58a99,0 0 28px 10px #ffe58a44;transform:translate(-50%,-50%);pointer-events:none}
+.note:after{content:"";position:absolute;width:8px;height:19px;border-radius:50%;background:#fff7c855;filter:blur(4px);top:-15px;left:7px;transform:rotate(25deg)}
+.hitline{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#b9f1ff88,transparent);box-shadow:0 0 14px #8cecff55}
+#lanesTouch{position:absolute;inset:auto 7% 22% 7%;height:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;pointer-events:auto}
+.pad{border:1px solid #9deaff55;border-radius:12px;background:#9cecff0b;color:#bcebf0;font:12px Arial,sans-serif;letter-spacing:.1em;padding:8px}
+.pad:active,.pad.flash{background:#f4d78e55;box-shadow:0 0 22px #f4d78e55}
+#gameBottom{display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:auto;margin-top:auto}
+#pauseLayer{z-index:10;background:#020910b8}
+#toast{position:absolute;top:22%;left:0;right:0;text-align:center;color:#f8e6ae;font:12px Arial,sans-serif;letter-spacing:.25em;opacity:0;transition:opacity .3s;pointer-events:none}
+#intro{background:radial-gradient(ellipse at center,#153c49aa,#020910 72%);z-index:20}
+#intro .panel{background:transparent;border:0;box-shadow:none}
+.fadeout{opacity:0;transform:scale(1.04);pointer-events:none}
+footer{font:10px Arial,sans-serif;color:#75929b;margin-top:18px}
+@media(max-height:650px){.panel{padding:17px;max-height:94vh}.menu{gap:7px;margin-top:15px}button{padding:11px}.moon{top:5%}#playfield{inset:17% 8% 25%}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">✨ LUCIOLES</div>
-<div class="subtitle">Le rythme est entre tes mains !</div>
-</header>
-
-<div class="stats">
-<div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
-<div class="stat"><small>COMBO</small><strong id="combo">0</strong></div>
-<div class="stat"><small>NIVEAU</small><strong id="level">1</strong></div>
+<div id="scene">
+ <canvas id="stars"></canvas><div class="moon"></div><div class="haze"></div>
+ <div id="fireflies"></div>
+ <div id="pond"><div class="waterline"></div><div class="ripple"></div><div class="reeds"></div></div>
+ <section id="intro" class="screen">
+  <div class="panel"><div class="eyebrow">Une aventure au rythme de la nuit</div><h1>LUCIOLES</h1><p class="sub">Quand la lumière danse, la nuit s'éveille.</p><div style="height:25px"></div><button class="primary" id="enter">ENTRER DANS L'UNIVERS</button></div>
+ </section>
+ <section id="home" class="screen hidden">
+  <div class="panel"><div class="eyebrow">Édition cinématique</div><h1>LUCIOLES</h1><p class="sub">Suis la lumière. Ressens la mélodie. Protège la mare.</p>
+   <div class="menu">
+    <button class="primary" id="play">Jouer</button>
+    <button id="levels">Choisir un niveau</button>
+    <button id="melodies">Mélodies</button>
+    <button id="custom">Personnalisation</button>
+    <button id="settings">Paramètres</button>
+   </div><footer>Une expérience originale • Jouable sur mobile et ordinateur</footer>
+  </div>
+ </section>
+ <section id="options" class="screen hidden"><div class="panel"><div class="eyebrow" id="optionEyebrow">Préparation</div><h2 id="optionTitle">Choisir un niveau</h2><p class="sub" id="optionDesc">Chaque niveau apporte un nouveau défi.</p><div class="choice" id="choices"></div><div class="row"><button class="small" id="back">Retour</button><button class="primary small" id="confirm">Confirmer</button></div></div></section>
+ <section id="game" class="screen hidden">
+  <div class="hud"><div>NIVEAU<strong id="hudLevel">1</strong></div><div>SCORE<strong id="score">0</strong></div><div>COMBO<strong id="combo">0</strong></div><div>VIES<strong id="lives">♥♥♥</strong></div><button class="small" id="pause">Ⅱ</button></div>
+  <div id="playfield"><div class="hitline"></div></div><div id="toast"></div>
+  <div id="lanesTouch"><button class="pad" data-lane="0">A</button><button class="pad" data-lane="1">S</button><button class="pad" data-lane="2">D</button><button class="pad" data-lane="3">F</button></div>
+  <div id="gameBottom"><span class="sub" id="melodyLabel">Mélodie : Clair de mare</span></div>
+ </section>
+ <section id="pauseLayer" class="screen hidden"><div class="panel"><div class="eyebrow">La nuit attend</div><h2>Pause</h2><p class="sub">Prends ton temps. Les lucioles ne s'envolent pas.</p><div class="menu"><button class="primary" id="resume">Reprendre</button><button id="restart">Recommencer</button><button id="quit">Retour au menu</button></div></div></section>
+ <section id="result" class="screen hidden"><div class="panel"><div class="eyebrow">Fin de la mélodie</div><h2 id="resultTitle">Bien joué !</h2><p class="sub" id="resultText"></p><div class="menu"><button class="primary" id="next">Continuer</button><button id="resultHome">Menu principal</button></div></div></section>
 </div>
-
-<div id="feedback">Prêt à jouer ?</div>
-
-<div id="game">
-<div class="lanes" id="lanes">
-<div class="lane"><div class="hitline"></div><div class="target">●</div></div>
-<div class="lane"><div class="hitline"></div><div class="target">●</div></div>
-<div class="lane"><div class="hitline"></div><div class="target">●</div></div>
-<div class="lane"><div class="hitline"></div><div class="target">●</div></div>
-</div>
-<div id="overlay">
-<h2>✨ Lucioles</h2>
-<p>Touche les notes au bon moment !</p>
-<p>Chaque note rapporte des points.</p>
-<button id="start">COMMENCER</button>
-</div>
-</div>
-
-<div class="controls">
-<button data-lane="0">●</button>
-<button data-lane="1">●</button>
-<button data-lane="2">●</button>
-<button data-lane="3">●</button>
-</div>
-
-<div class="instructions">
-Sur ordinateur : touches D, F, J, K.<br>
-Sur téléphone : touche les quatre boutons.
-</div>
-
-<footer>✨ LUCIOLES © 2026 — Le jeu de rythme</footer>
-
 <script>
-const game=document.getElementById('game');
-const lanes=[...document.querySelectorAll('.lane')];
-const overlay=document.getElementById('overlay');
-const scoreEl=document.getElementById('score');
-const comboEl=document.getElementById('combo');
-const levelEl=document.getElementById('level');
-const feedback=document.getElementById('feedback');
-
-let notes=[],score=0,combo=0,level=1;
-let playing=false,lastSpawn=0,lastTime=0,animation=0;
-let audio;
-
-const colors=['#45eaff','#ff64b7','#b48aff','#ffe477'];
-
-function sound(freq=440){
-try{
-if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
-if(audio.state==='suspended')audio.resume();
-const osc=audio.createOscillator();
-const gain=audio.createGain();
-osc.frequency.value=freq;
-osc.type='sine';
-gain.gain.setValueAtTime(.08,audio.currentTime);
-gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.13);
-osc.connect(gain);gain.connect(audio.destination);
-osc.start();osc.stop(audio.currentTime+.14);
-}catch(e){}
-}
-
-function spawn(){
-const lane=Math.floor(Math.random()*4);
-const note=document.createElement('div');
-note.className='note';
-note.style.background=colors[lane];
-note.style.color=colors[lane];
-note.style.top='-20px';
-lanes[lane].appendChild(note);
-notes.push({el:note,lane,y:-20,hit:false});
-}
-
-function hit(lane){
-if(!playing)return;
-const candidates=notes.filter(n=>n.lane===lane&&!n.hit);
-if(!candidates.length){
-combo=0;
-feedback.textContent='RATÉ !';
-sound(160);
-update();
-return;
-}
-const targetY=game.clientHeight-85;
-candidates.sort((a,b)=>Math.abs(a.y-targetY)-Math.abs(b.y-targetY));
-const note=candidates[0];
-const distance=Math.abs(note.y-targetY);
-if(distance>95){
-combo=0;
-feedback.textContent='TROP TÔT !';
-update();
-return;
-}
-note.hit=true;
-note.el.remove();
-notes=notes.filter(n=>n!==note);
-combo++;
-score+=distance<30?100:distance<60?70:40;
-level=1+Math.floor(score/1500);
-feedback.textContent=distance<30?'✨ PARFAIT !':'BIEN JOUÉ !';
-sound([440,523,659,784][lane]);
-update();
-}
-
-function update(){
-scoreEl.textContent=score;
-comboEl.textContent=combo;
-levelEl.textContent=level;
-}
-
-function loop(time){
-if(!playing)return;
-const delta=Math.min((time-lastTime)/1000,.05);
-lastTime=time;
-const speed=190+level*18;
-lastSpawn+=delta;
-if(lastSpawn>Math.max(.42,.85-level*.035)){
-spawn();
-lastSpawn=0;
-}
-notes.forEach(n=>{
-n.y+=speed*delta;
-n.el.style.top=n.y+'px';
-if(n.y>game.clientHeight-35&&!n.hit){
-n.el.remove();
-n.hit=true;
-combo=0;
-feedback.textContent='MANQUÉ !';
-update();
-}
-});
-notes=notes.filter(n=>!n.hit);
-animation=requestAnimationFrame(loop);
-}
-
-function start(){
-if(playing)return;
-notes.forEach(n=>n.el.remove());
-notes=[];
-score=0;combo=0;level=1;
-lastSpawn=0;lastTime=performance.now();
-playing=true;
-update();
-feedback.textContent='C EST PARTI !';
-overlay.style.display='none';
-sound(523);
-animation=requestAnimationFrame(loop);
-}
-
-function endGame(){
-playing=false;
-cancelAnimationFrame(animation);
-overlay.style.display='flex';
-overlay.innerHTML=`
-<h2>✨ Partie terminée !</h2>
-<p>Ton score : <strong>${score}</strong></p>
-<p>Ton meilleur combo : ${combo}</p>
-<button id="restart">REJOUER</button>`;
-document.getElementById('restart').onclick=start;
-} 
-
-document.getElementById('start').onclick=start;
-
-document.querySelectorAll('[data-lane]').forEach(btn=>{
-btn.addEventListener('pointerdown',e=>{
-e.preventDefault();
-hit(Number(btn.dataset.lane));
-});
-});
-
-document.addEventListener('keydown',e=>{
-const keys={d:0,f:1,j:2,k:3};
-if(keys[e.key.toLowerCase()]!==undefined)hit(keys[e.key.toLowerCase()]);
-if(e.key==='Escape'&&playing)endGame();
-});
+const $=id=>document.getElementById(id);
+const screens=['intro','home','options','game','pauseLayer','result'];
+function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+const canvas=$('stars'),ctx=canvas.getContext('2d');let stars=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);stars=Array.from({length:100},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight*.78,r:Math.random()*1.3+.2,a:Math.random()*.65+.15,p:Math.random()*6}))}
+function drawStars(t=0){ctx.clearRect(0,0,innerWidth,innerHeight);stars.forEach(s=>{ctx.globalAlpha=s.a+Math.sin(t/900+s.p)*.16;ctx.fillStyle='#d9f4ef';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;requestAnimationFrame(drawStars)}
+addEventListener('resize',resize);resize();requestAnimationFrame(drawStars);
+for(let i=0;i<22;i++){let f=document.createElement('i');f.className='fly';f.style.left=Math.random()*100+'%';f.style.top=(20+Math.random()*65)+'%';f.style.animationDelay=(-Math.random()*8)+'s';f.style.animationDuration=(4+Math.random()*6)+'s';$('fireflies').appendChild(f)}
+let level=1,melody=0,orb='gold',score=0,combo=0,lives=3,hits=0,running=false,paused=false,notes=[],lastSpawn=0,lastTime=0,raf=0,selected=0,mode='levels',audio=null,muted=false;
+const levelNames=['Lueur tranquille','Danse des roseaux','Nuit profonde','Gardien de la mare','Aube secrète'];
+const melodies=['Clair de mare','Danse des lucioles','Reflets d’argent'];
+const speeds=[0.22,0.28,0.34,0.39,0.44];
+function beep(freq=520,dur=.09){if(muted)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function menuClick(){beep(440,.06)}
+function optionScreen(m){mode=m;selected=m==='levels'?level-1:m==='melodies'?melody:orb==='gold'?0:orb==='cyan'?1:2;let title={levels:'Choisir un niveau',melodies:'Choisir une mélodie',custom:'Personnalisation',settings:'Paramètres'}[m];$('optionTitle').textContent=title;$('optionEyebrow').textContent='Préparation de la partie';$('optionDesc').textContent={levels:'Progresse à travers cinq paysages nocturnes.',melodies:'Des mélodies originales créées pour Lucioles.',custom:'Choisis la couleur de tes lucioles.',settings:'Ajuste ton expérience de jeu.'}[m];let opts=m==='levels'?levelNames:m==='melodies'?melodies:m==='custom'?['Or doré','Bleu lunaire','Violet magique']:['Son activé','Son désactivé'];$('choices').innerHTML='';opts.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=i===selected?'selected':'';b.onclick=()=>{selected=i;[...$('choices').children].forEach((x,j)=>x.classList.toggle('selected',j===i));menuClick()};$('choices').appendChild(b)});$('confirm').textContent=m==='settings'?'Appliquer':'Confirmer';show('options')}
+$('enter').onclick=()=>{menuClick();show('home')};
+$('play').onclick=()=>{menuClick();startGame()};
+$('levels').onclick=()=>optionScreen('levels');$('melodies').onclick=()=>optionScreen('melodies');$('custom').onclick=()=>optionScreen('custom');$('settings').onclick=()=>optionScreen('settings');
+$('back').onclick=()=>{menuClick();show('home')};
+$('confirm').onclick=()=>{menuClick();if(mode==='levels')level=selected+1;if(mode==='melodies')melody=selected;if(mode==='custom')orb=['gold','cyan','violet'][selected];if(mode==='settings')muted=selected===1;show('home')};
+$('pause').onclick=()=>pauseGame();$('resume').onclick=()=>{paused=false;show('game');lastTime=performance.now();raf=requestAnimationFrame(loop)};
+$('restart').onclick=()=>startGame();$('quit').onclick=()=>{running=false;cancelAnimationFrame(raf);show('home')};
+$('resultHome').onclick=()=>show('home');$('next').onclick=()=>{if(lives>0&&level<5)level++;startGame()};
+function startGame(){cancelAnimationFrame(raf);score=0;combo=0;lives=3;hits=0;notes=[];running=true;paused=false;$('score').textContent='0';$('combo').textContent='0';$('lives').textContent='♥♥♥';$('hudLevel').textContent=level;$('melodyLabel').textContent='Mélodie : '+melodies[melody];$('playfield').querySelectorAll('.note').forEach(n=>n.remove());$('playfield').querySelectorAll('.lane').forEach(n=>n.remove());for(let i=0;i<4;i++){let l=document.createElement('i');l.className='lane';l.style.left=(12.5+i*25)+'%';$('playfield').appendChild(l)}show('game');toast('QUE LA LUMIÈRE COMMENCE');lastSpawn=performance.now();lastTime=lastSpawn;raf=requestAnimationFrame(loop)}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1100)}
+function spawn(){let lane=Math.floor(Math.random()*4),el=document.createElement('i');el.className='note';let colors={gold:'',cyan:'hue-rotate(100deg)',violet:'hue-rotate(220deg)'};el.style.filter=colors[orb];$('playfield').appendChild(el);notes.push({lane,y:-5,el,hit:false})}
+function loop(now){if(!running||paused)return;let dt=Math.min(40,now-lastTime);lastTime=now;if(now-lastSpawn>Math.max(470,1050-level*125)){spawn();lastSpawn=now}let h=$('playfield').clientHeight;notes.forEach(n=>{n.y+=dt*speeds[level-1];n.el.style.left=(12.5+n.lane*25)+'%';n.el.style.top=n.y+'px'});for(let i=notes.length-1;i>=0;i--){let n=notes[i];if(n.y>h-5){n.el.remove();notes.splice(i,1);if(!n.hit)miss()}}raf=requestAnimationFrame(loop)}
+function hit(lane){if(!running||paused)return;let h=$('playfield').clientHeight;let candidates=notes.filter(n=>n.lane===lane&&!n.hit&&n.y>h-145&&n.y<h+5).sort((a,b)=>b.y-a.y);if(candidates.length){let n=candidates[0];n.hit=true;n.el.remove();notes.splice(notes.indexOf(n),1);combo++;hits++;score+=100+Math.min(combo,30)*5;$('score').textContent=score;$('combo').textContent=combo;beep([440,523,659,784][lane]+(melody*40),.1);let pad=document.querySelector('[data-lane="'+lane+'"]');pad.classList.add('flash');setTimeout(()=>pad.classList.remove('flash'),120);if(hits>=25){endGame(true);return}}else{combo=0;$('combo').textContent=0}}
+function miss(){lives--;combo=0;$('combo').textContent=0;$('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);if(lives<=0)endGame(false)}
+function pauseGame(){if(!running)return;paused=true;cancelAnimationFrame(raf);show('pauseLayer')}
+function endGame(won){running=false;cancelAnimationFrame(raf);$('resultTitle').textContent=won?'Niveau accompli !':'La lumière s’est éteinte';$('resultText').textContent='Score : '+score+' • Meilleur combo : '+combo+(won?' — La mare retrouve son éclat.':' — Recommence pour protéger les lucioles.');$('next').textContent=won?(level<5?'Niveau suivant':'Rejouer'):'Réessayer';show('result')}
+document.querySelectorAll('.pad').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();hit(+b.dataset.lane)}));
+addEventListener('keydown',e=>{let map={a:0,s:1,d:2,f:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};if(e.key==='Escape'&&running&&!paused)pauseGame();else if(e.key==='Escape'&&paused){paused=false;show('game');lastTime=performance.now();raf=requestAnimationFrame(loop)}else if(map[e.key.toLowerCase()]!==undefined)hit(map[e.key.toLowerCase()])});
+$('next').addEventListener('click',()=>{if(level>=5&&lives>0)level=1});
 </script>
 </body>
 </html>
